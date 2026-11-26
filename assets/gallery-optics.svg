@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700">
+  <defs>
+    <linearGradient id="backdrop" x2="0" y2="1">
+      <stop stop-color="#343c35"/>
+      <stop offset="1" stop-color="#171e1c"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#8d8a76"/>
+      <stop offset=".45" stop-color="#4d554c"/>
+      <stop offset="1" stop-color="#252d29"/>
+    </linearGradient>
+    <radialGradient id="glass">
+      <stop stop-color="#b39a5d" stop-opacity=".85"/>
+      <stop offset=".45" stop-color="#6e7667"/>
+      <stop offset="1" stop-color="#202825"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="700" fill="url(#backdrop)"/>
+  <circle cx="800" cy="280" r="300" fill="#b9a268" opacity=".08"/>
+  <path d="M0 520H1200" stroke="#a9a081" stroke-opacity=".25"/>
+  <text x="72" y="82" fill="#d8cfb4" font-family="Arial,sans-serif" font-size="16" letter-spacing="4">DETAIL STUDY / OPTICAL SILHOUETTE</text>
+  <text x="1128" y="82" fill="#a9a081" font-family="Arial,sans-serif" font-size="13" letter-spacing="2" text-anchor="end">03 — ARCHIVE</text>
+  <g stroke="#c8c0a3" stroke-width="4" stroke-linejoin="round">
+    <path d="M112 447h970v38H112z" fill="#252c27"/>
+    <path d="M240 402h274v45H240z" fill="url(#metal)"/>
+    <path d="M287 353h177v49H287z" fill="#50584d"/>
+    <path d="M330 321h91v32h-91z" fill="url(#metal)"/>
+    <path d="M457 367h88v80h-88z" fill="#414a42"/>
+    <path d="M518 386h318v60H518z" fill="url(#metal)"/>
+    <path d="M808 373h178v87H808z" fill="#38433d"/>
+    <path d="M982 391h107v53H982z" fill="#252c27"/>
+  </g>
+  <path d="M283 425h706M572 464v28m58-28v28m58-28v28m58-28v28m58-28v28" stroke="#d4c99f" stroke-width="4" opacity=".75"/>
+  <circle cx="330" cy="378" r="28" fill="url(#glass)" stroke="#d0bd83" stroke-width="4"/>
+  <circle cx="422" cy="378" r="28" fill="#2a322e" stroke="#c6b881" stroke-width="4"/>
+  <path d="M346 322v-38h56v38M363 284v-21h21v21" fill="none" stroke="#d0bd83" stroke-width="5"/>
+  <text x="72" y="596" fill="#c0b89f" font-family="Arial,sans-serif" font-size="14" letter-spacing="3">A CLOSE LOOK AT THE MODEL'S OUTER PROFILE</text>
+</svg>

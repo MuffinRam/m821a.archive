@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700">
+  <defs>
+    <linearGradient id="room" x2="0" y2="1">
+      <stop stop-color="#313a32"/>
+      <stop offset="1" stop-color="#141a17"/>
+    </linearGradient>
+    <radialGradient id="spot">
+      <stop stop-color="#d5c28e" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#d5c28e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="plinth" x2="0" y2="1">
+      <stop stop-color="#65705b"/>
+      <stop offset="1" stop-color="#354033"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="700" fill="url(#room)"/>
+  <ellipse cx="660" cy="314" rx="440" ry="300" fill="url(#spot)"/>
+  <path d="M0 532H1200" stroke="#b8ad89" stroke-opacity=".3"/>
+  <text x="72" y="82" fill="#ded5bd" font-family="Arial,sans-serif" font-size="16" letter-spacing="4">THE FIELD ARCHIVE / DISPLAY STUDY</text>
+  <text x="1128" y="82" fill="#a9a081" font-family="Arial,sans-serif" font-size="13" letter-spacing="2" text-anchor="end">05 — EXHIBIT</text>
+  <ellipse cx="625" cy="523" rx="390" ry="29" fill="#0c100e" opacity=".75"/>
+  <path d="M266 486h718l-56 68H321z" fill="url(#plinth)" stroke="#8d8b72" stroke-width="3"/>
+  <g fill="#a5a18b" stroke="#232a24" stroke-width="5" stroke-linejoin="round">
+    <path d="M204 365h120l48-29h175l50-30h155l33 24h190l74 12v28l-73 8-29 29H554l-39 23H367l-38-23h-69l-41 17h-25z"/>
+    <path d="M1023 345h66v29h-66l-15-9v-12z"/>
+    <path d="M511 307v-34h128v34M527 273v-21h96v21M547 252v-11h57v11"/>
+    <path d="M550 430h53l-7 72h-38zM415 428h38l-7 60h-26z"/>
+  </g>
+  <path d="M773 424l-31 70m59-70 33 70" fill="none" stroke="#a5a18b" stroke-width="9"/>
+  <path d="M124 607h952" stroke="#c2ad70" stroke-width="2" opacity=".75"/>
+  <text x="72" y="643" fill="#c4bda8" font-family="Arial,sans-serif" font-size="14" letter-spacing="3">A STYLIZED VIEW OF THE MODEL IN THE ARCHIVE</text>
+</svg>

@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Specifications | m82a1.archive</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Technical Snapshot Layout */
+    .snapshot-wrap {
+      max-width: none;
+      margin: 0;
+      padding: clamp(20px, 3vh, 32px) var(--page-gutter);
+    }
+
+    .snapshot-heading {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .snapshot-heading .eyebrow {
+      margin: 0 0 6px;
+    }
+    .snapshot-heading h1 {
+      margin: 0;
+      font-size: clamp(40px, 5vw, 68px);
+      line-height: 1;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Featured 3D Product Stage */
+    .featured-product-stage {
+      position: relative;
+      background: #e9e6df;
+      border: 1px solid rgba(23, 25, 28, 0.14);
+      border-radius: 6px;
+      height: clamp(160px, 22vh, 200px);
+      min-height: 0;
+      overflow: hidden;
+      cursor: grab;
+      margin-bottom: 12px;
+    }
+    .featured-product-stage:active {
+      cursor: grabbing;
+    }
+    #specs-3d-canvas {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 1;
+    }
+    #specs-3d-canvas canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    .featured-stage-label {
+      position: absolute;
+      bottom: 10px;
+      left: 14px;
+      z-index: 3;
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(23, 25, 28, 0.72);
+      pointer-events: none;
+    }
+
+    /* Responsive technical snapshot cards */
+    .snapshot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 860px) {
+      .snapshot-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 600px) {
+      .snapshot-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .snapshot-card-sub {
+        display: none;
+      }
+    }
+    @media (max-width: 360px) {
+      .snapshot-grid {
+        grid-template-columns: 1fr;
+      }
+      .snapshot-card-sub {
+        display: block;
+      }
+    }
+    @media (max-width: 600px) and (max-height: 740px) {
+      .snapshot-wrap {
+        padding-top: 16px;
+        padding-bottom: 16px;
+      }
+      .snapshot-heading h1 {
+        font-size: 34px;
+      }
+      .featured-product-stage {
+        height: 140px;
+      }
+      .snapshot-card {
+        padding: 10px 12px;
+      }
+      .snapshot-detail-box {
+        padding: 8px 12px;
+      }
+      .snapshot-foot-note {
+        margin-top: 4px;
+      }
+      .snapshot-foot-note span:first-child {
+        display: none;
+      }
+    }
+
+    .snapshot-card {
+      background: #ece9e2;
+      border: 1px solid rgba(23, 25, 28, 0.16);
+      border-radius: 6px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .snapshot-card:hover {
+      border-color: #a88943;
+      transform: translateY(-2px);
+    }
+    .snapshot-card.is-selected {
+      border-color: #a88943;
+      box-shadow: inset 0 0 0 1px #a88943;
+    }
+
+    .snapshot-card-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #4a4e54;
+    }
+    .snapshot-card-value {
+      font-size: clamp(15px, 1.25vw, 18px);
+      font-weight: 800;
+      color: #17191c;
+      line-height: 1.2;
+    }
+    .snapshot-card-sub {
+      font-size: 0.72rem;
+      color: #4a4e54;
+      line-height: 1.4;
+    }
+
+    /* Selected Spec Detail Strip */
+    .snapshot-detail-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: #17191c;
+      color: #f3f0e8;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .snapshot-detail-title {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #d4af37;
+      font-weight: 700;
+    }
+    .snapshot-detail-text {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: #e6e2d8;
+    }
+    .snapshot-foot-note {
+      margin-top: 8px;
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #555960;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">m82a1<span>.</span>archive</a>
+    <button class="menu-toggle" aria-label="Toggle navigation">☰</button>
+    <nav class="nav">
+      <a href="index.html" data-page="home">HOME</a>
+      <a href="overview.html" data-page="overview">OVERVIEW</a>
+      <a href="features.html" data-page="features">FEATURES</a>
+      <a href="specs.html" data-page="specs" aria-current="page">SPECS</a>
+      <a href="gallery.html" data-page="gallery">GALLERY</a>
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
+      <span aria-hidden="true">☾</span><span class="theme-toggle-label">DARK</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="page-hero light snapshot-wrap">
+      <div class="snapshot-heading">
+        <p class="eyebrow">03 — M82A1 / MODEL PROFILE</p>
+        <h1>M82A1 AT A GLANCE</h1>
+      </div>
+
+      <div class="featured-product-stage" id="specs-visual">
+        <div id="specs-3d-canvas" aria-label="Featured 3D Barrett M82A1 Model"></div>
+        <span class="featured-stage-label">FEATURED 3D MODEL • DRAG TO ROTATE</span>
+      </div>
+
+      <div class="snapshot-grid" id="snapshot-grid">
+        <button type="button" class="snapshot-card is-selected" data-spec="chambering">
+          <span class="snapshot-card-label">CHAMBERING</span>
+          <span class="snapshot-card-value">.50 BMG (12.7×99 mm)</span>
+          <span class="snapshot-card-sub">Also offered in .416 Barrett</span>
+        </button>
+
+        <button type="button" class="snapshot-card" data-spec="operation">
+          <span class="snapshot-card-label">OPERATION</span>
+          <span class="snapshot-card-value">Short-Recoil, Semi-Auto</span>
+          <span class="snapshot-card-sub">Recoil-operated rotating bolt</span>
+        </button>
+
+        <button type="button" class="snapshot-card" data-spec="barrel">
+          <span class="snapshot-card-label">BARREL</span>
+          <span class="snapshot-card-value">29" (737 mm) Fluted</span>
+          <span class="snapshot-card-sub">20" / 20.6" CQ barrel option available</span>
+        </button>
+
+        <button type="button" class="snapshot-card" data-spec="length">
+          <span class="snapshot-card-label">LENGTH</span>
+          <span class="snapshot-card-value">57" (1,448 mm)</span>
+          <span class="snapshot-card-sub">48" (1,219 mm) on CQ configuration</span>
+        </button>
+
+        <button type="button" class="snapshot-card" data-spec="weight">
+          <span class="snapshot-card-label">WEIGHT</span>
+          <span class="snapshot-card-value">~30–32.7 lbs (13.6–14.8 kg)</span>
+          <span class="snapshot-card-sub">Varies by barrel length and configuration</span>
+        </button>
+
+        <button type="button" class="snapshot-card" data-spec="magazine">
+          <span class="snapshot-card-label">MAGAZINE</span>
+          <span class="snapshot-card-value">10-Round Detachable Box</span>
+          <span class="snapshot-card-sub">Feeds from steel box magazine</span>
+        </button>
+      </div>
+
+      <div class="snapshot-detail-box" id="snapshot-detail">
+        <div>
+          <div class="snapshot-detail-title" id="spec-detail-label">CHAMBERING</div>
+          <p class="snapshot-detail-text" id="spec-detail-note">Standard M82A1 is chambered for .50 BMG (12.7×99 mm NATO), with .416 Barrett supported on select configurations.</p>
+        </div>
+      </div>
+
+      <div class="snapshot-foot-note">
+        <span>BARRETT M82A1 • ARCHIVAL REFERENCE</span>
+        <span>CLICK ANY SPECIFICATION CARD FOR NOTES</span>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <a class="brand" href="index.html">m82a1<span>.</span>archive</a>
+    <p>INDEPENDENT M82A1 DESIGN &amp; HISTORY SHOWCASE</p>
+    <a href="index.html">BACK TO HOME ↑</a>
+  </footer>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" aria-label="Close">×</button>
+    <img id="lightbox-image" alt="">
+    <p id="lightbox-caption"></p>
+  </div>
+
+  <script>
+    const specNotes = {
+      chambering: {
+        label: 'CHAMBERING',
+        note: 'Standard M82A1 is chambered for .50 BMG (12.7×99 mm NATO), with .416 Barrett supported on select configurations.'
+      },
+      operation: {
+        label: 'OPERATION',
+        note: 'Operates via a semi-automatic short-recoil action with a rotating bolt and dual-baffle muzzle brake to tame recoil impulse.'
+      },
+      barrel: {
+        label: 'BARREL',
+        note: 'Features a heavy 29-inch (737 mm) fluted barrel (1:15 twist in .50 BMG) with a shorter ~20–20.6-inch CQ barrel option.'
+      },
+      length: {
+        label: 'LENGTH',
+        note: 'Measures approximately 57 inches (1,448 mm) overall with the standard barrel, or about 48 inches (1,219 mm) in CQ length.'
+      },
+      weight: {
+        label: 'WEIGHT',
+        note: 'Typically weighs around 30 to 32.7 lbs (13.6 to 14.8 kg) depending on barrel length and specific M82A1 configuration.'
+      },
+      magazine: {
+        label: 'MAGAZINE',
+        note: 'Uses a 10-round detachable box magazine mounted ahead of the pistol grip for quick reloading.'
+      }
+    };
+
+    const cards = Array.from(document.querySelectorAll('.snapshot-card'));
+    const detailLabel = document.getElementById('spec-detail-label');
+    const detailNote = document.getElementById('spec-detail-note');
+
+    cards.forEach((card) => {
+      card.addEventListener('click', () => {
+        const key = card.dataset.spec;
+        const info = specNotes[key];
+        if (!info) return;
+
+        cards.forEach((c) => c.classList.toggle('is-selected', c === card));
+        if (detailLabel) detailLabel.textContent = info.label;
+        if (detailNote) detailNote.textContent = info.note;
+      });
+    });
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const container = document.getElementById('specs-3d-canvas');
+    const specsVisual = document.getElementById('specs-visual');
+
+    if (container) {
+      const scene = new THREE.Scene();
+
+      const width = container.clientWidth || 640;
+      const height = container.clientHeight || 290;
+
+      const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 100);
+      const DEFAULT_TARGET = new THREE.Vector3(-0.35, 0.05, 0);
+      const DEFAULT_CAM_POS = new THREE.Vector3(0.25, 0.6, 9.1);
+      const DEFAULT_CAMERA_DIRECTION = DEFAULT_CAM_POS.clone().sub(DEFAULT_TARGET).normalize();
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.45;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+      container.appendChild(renderer.domElement);
+
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      const environmentTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+      scene.environment = environmentTarget.texture;
+      scene.environmentIntensity = 0.4;
+      pmremGenerator.dispose();
+
+      scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+
+      const keyLight = new THREE.DirectionalLight(0xfff5e4, 3.0);
+      keyLight.position.set(5, 7, 6);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.camera.left = -6;
+      keyLight.shadow.camera.right = 6;
+      keyLight.shadow.camera.top = 4;
+      keyLight.shadow.camera.bottom = -3;
+      keyLight.shadow.camera.near = 0.1;
+      keyLight.shadow.camera.far = 30;
+      keyLight.shadow.bias = -0.0002;
+      scene.add(keyLight);
+
+      const goldRimLight = new THREE.DirectionalLight(0xd4af37, 2.8);
+      goldRimLight.position.set(-6, 3, -5);
+      scene.add(goldRimLight);
+
+      const bottomFill = new THREE.DirectionalLight(0x6b8299, 1.2);
+      bottomFill.position.set(0, -5, 4);
+      scene.add(bottomFill);
+
+      const frontFill = new THREE.DirectionalLight(0xffffff, 2.4);
+      frontFill.position.set(0, 2, 8);
+      scene.add(frontFill);
+
+      const parkerizedSteel = new THREE.MeshStandardMaterial({
+        color: 0x3e454b,
+        metalness: 0.56,
+        roughness: 0.58
+      });
+
+      const darkGunmetal = new THREE.MeshStandardMaterial({
+        color: 0x282e33,
+        metalness: 0.5,
+        roughness: 0.52
+      });
+
+      const mattePolymer = new THREE.MeshStandardMaterial({
+        color: 0x242729,
+        metalness: 0.05,
+        roughness: 0.85
+      });
+      const scopeLensMat = new THREE.MeshStandardMaterial({
+        color: 0x0d2b45,
+        emissive: 0x091e32,
+        metalness: 0.95,
+        roughness: 0.08
+      });
+      const brassAccent = new THREE.MeshStandardMaterial({
+        color: 0xc5a059,
+        metalness: 0.85,
+        roughness: 0.25
+      });
+
+      const makeRoundedBox = (width, height, depth, radius, material) =>
+        new THREE.Mesh(new RoundedBoxGeometry(width, height, depth, 3, radius), material);
+
+      const rifle = new THREE.Group();
+
+      const upperReceiver = makeRoundedBox(2.5, 0.32, 0.26, 0.035, parkerizedSteel);
+      upperReceiver.position.set(-0.2, 0.12, 0);
+      rifle.add(upperReceiver);
+
+      const lowerReceiver = makeRoundedBox(2.35, 0.22, 0.24, 0.025, darkGunmetal);
+      lowerReceiver.position.set(-0.25, -0.11, 0);
+      rifle.add(lowerReceiver);
+
+      const ejectionPort = makeRoundedBox(0.55, 0.14, 0.27, 0.02, darkGunmetal);
+      ejectionPort.position.set(0.1, 0.14, 0);
+      rifle.add(ejectionPort);
+
+      const boltHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 12), parkerizedSteel);
+      boltHandle.rotation.x = Math.PI / 2;
+      boltHandle.position.set(-0.05, 0.14, 0.2);
+      rifle.add(boltHandle);
+
+      const boltKnob = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 16), darkGunmetal);
+      boltKnob.position.set(-0.05, 0.14, 0.31);
+      rifle.add(boltKnob);
+
+      const topRail = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.06, 0.14), darkGunmetal);
+      topRail.position.set(-0.15, 0.30, 0);
+      rifle.add(topRail);
+
+      for (let x = -1.42; x <= 1.12; x += 0.11) {
+        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.03, 0.15), parkerizedSteel);
+        tooth.position.set(x, 0.34, 0);
+        rifle.add(tooth);
+      }
+
+      const barrel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.068, 0.088, 2.45, 24),
+        parkerizedSteel
+      );
+      barrel.rotation.z = -Math.PI / 2;
+      barrel.position.set(2.25, 0.13, 0);
+      rifle.add(barrel);
+
+      for (let i = 0; i < 6; i++) {
+        const angle = (i / 6) * Math.PI * 2;
+        const flute = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.022, 0.022), darkGunmetal);
+        flute.position.set(2.15, 0.13 + Math.cos(angle) * 0.072, Math.sin(angle) * 0.072);
+        rifle.add(flute);
+      }
+
+      const barrelCollar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.11, 0.24, 20),
+        darkGunmetal
+      );
+      barrelCollar.rotation.z = -Math.PI / 2;
+      barrelCollar.position.set(1.16, 0.13, 0);
+      rifle.add(barrelCollar);
+
+      const muzzleGroup = new THREE.Group();
+      muzzleGroup.position.set(3.65, 0.13, 0);
+      const brakeBody = makeRoundedBox(0.56, 0.22, 0.34, 0.035, darkGunmetal);
+      muzzleGroup.add(brakeBody);
+
+      const wedgeGeo = new THREE.BoxGeometry(0.45, 0.21, 0.18);
+      const leftWedge = new THREE.Mesh(wedgeGeo, darkGunmetal);
+      leftWedge.rotation.y = 0.28;
+      leftWedge.position.set(0.05, 0, 0.11);
+      muzzleGroup.add(leftWedge);
+
+      const rightWedge = new THREE.Mesh(wedgeGeo, darkGunmetal);
+      rightWedge.rotation.y = -0.28;
+      rightWedge.position.set(0.05, 0, -0.11);
+      muzzleGroup.add(rightWedge);
+
+      [-0.12, 0.10].forEach((vx) => {
+        const vent = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.42), mattePolymer);
+        vent.position.set(vx, 0, 0);
+        muzzleGroup.add(vent);
+      });
+
+      const muzzleBore = new THREE.Mesh(
+        new THREE.CircleGeometry(0.07, 32),
+        new THREE.MeshBasicMaterial({ color: 0x080a0c })
+      );
+      muzzleBore.rotation.y = Math.PI / 2;
+      muzzleBore.position.set(0.286, 0, 0);
+      muzzleGroup.add(muzzleBore);
+
+      const muzzleRim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.078, 0.012, 8, 32),
+        parkerizedSteel
+      );
+      muzzleRim.rotation.y = Math.PI / 2;
+      muzzleRim.position.set(0.29, 0, 0);
+      muzzleGroup.add(muzzleRim);
+      rifle.add(muzzleGroup);
+
+      const stockBody = makeRoundedBox(1.25, 0.34, 0.24, 0.055, parkerizedSteel);
+      stockBody.position.set(-2.05, 0.08, 0);
+      rifle.add(stockBody);
+
+      const cheekRest = makeRoundedBox(0.85, 0.08, 0.26, 0.025, mattePolymer);
+      cheekRest.position.set(-1.95, 0.26, 0);
+      rifle.add(cheekRest);
+
+      const recoilPad = makeRoundedBox(0.14, 0.44, 0.27, 0.035, mattePolymer);
+      recoilPad.position.set(-2.72, 0.04, 0);
+      rifle.add(recoilPad);
+
+      const rearGrip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.16), mattePolymer);
+      rearGrip.position.set(-2.35, -0.18, 0);
+      rifle.add(rearGrip);
+
+      const pistolGrip = makeRoundedBox(0.22, 0.52, 0.17, 0.04, mattePolymer);
+      pistolGrip.rotation.z = -0.28;
+      pistolGrip.position.set(-1.12, -0.42, 0);
+      rifle.add(pistolGrip);
+
+      const triggerGuard = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.018, 8, 24), darkGunmetal);
+      triggerGuard.position.set(-0.85, -0.29, 0.03);
+      rifle.add(triggerGuard);
+
+      [-1.12, -0.72, 0.56, 0.92].forEach((x, index) => {
+        const fastener = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.022, 0.022, 0.012, 12),
+          darkGunmetal
+        );
+        fastener.rotation.x = Math.PI / 2;
+        fastener.position.set(x, index % 2 === 0 ? 0.2 : -0.08, 0.14);
+        rifle.add(fastener);
+      });
+
+      const magGroup = new THREE.Group();
+      magGroup.position.set(0.18, -0.48, 0);
+      magGroup.rotation.z = 0.12;
+      const magBody = makeRoundedBox(0.68, 0.62, 0.22, 0.035, darkGunmetal);
+      magGroup.add(magBody);
+
+      [-0.16, 0, 0.16].forEach((rx) => {
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.56, 0.24), parkerizedSteel);
+        rib.position.set(rx, 0, 0);
+        magGroup.add(rib);
+      });
+
+      const roundTip = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.02, 0.035, 0.16, 12),
+        brassAccent
+      );
+      roundTip.rotation.z = -Math.PI / 2;
+      roundTip.position.set(0.1, 0.31, 0);
+      magGroup.add(roundTip);
+      rifle.add(magGroup);
+
+      const scopeGroup = new THREE.Group();
+      scopeGroup.position.set(-0.58, 0.58, 0);
+
+      const scopeTube = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.095, 0.095, 1.35, 24),
+        darkGunmetal
+      );
+      scopeTube.rotation.z = -Math.PI / 2;
+      scopeGroup.add(scopeTube);
+
+      const objBell = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.165, 0.10, 0.45, 24),
+        darkGunmetal
+      );
+      objBell.rotation.z = -Math.PI / 2;
+      objBell.position.set(0.75, 0, 0);
+      scopeGroup.add(objBell);
+
+      const frontLens = new THREE.Mesh(
+        new THREE.CircleGeometry(0.15, 24),
+        scopeLensMat
+      );
+      frontLens.rotation.y = Math.PI / 2;
+      frontLens.position.set(0.976, 0, 0);
+      scopeGroup.add(frontLens);
+
+      const eyeBell = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.125, 0.095, 0.35, 24),
+        darkGunmetal
+      );
+      eyeBell.rotation.z = -Math.PI / 2;
+      eyeBell.position.set(-0.72, 0, 0);
+      scopeGroup.add(eyeBell);
+
+      const topTurret = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.14, 16), parkerizedSteel);
+      topTurret.position.set(0.05, 0.13, 0);
+      scopeGroup.add(topTurret);
+
+      const sideTurret = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.14, 16), parkerizedSteel);
+      sideTurret.rotation.x = Math.PI / 2;
+      sideTurret.position.set(0.05, 0, 0.13);
+      scopeGroup.add(sideTurret);
+
+      [-0.32, 0.35].forEach((mx) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 8, 24), parkerizedSteel);
+        ring.rotation.y = Math.PI / 2;
+        ring.position.set(mx, 0, 0);
+        scopeGroup.add(ring);
+
+        const mountFoot = makeRoundedBox(0.1, 0.18, 0.14, 0.018, parkerizedSteel);
+        mountFoot.position.set(mx, -0.18, 0);
+        scopeGroup.add(mountFoot);
+      });
+      rifle.add(scopeGroup);
+
+      const bipodMount = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.24), darkGunmetal);
+      bipodMount.position.set(0.95, -0.06, 0);
+      rifle.add(bipodMount);
+
+      [-1, 1].forEach((side) => {
+        const legGroup = new THREE.Group();
+        legGroup.position.set(0.95, -0.10, side * 0.12);
+        legGroup.rotation.x = side * 0.36;
+        legGroup.rotation.z = -0.18;
+
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.022, 0.95, 12), parkerizedSteel);
+        leg.position.set(0, -0.46, 0);
+        legGroup.add(leg);
+
+        const skiFoot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.09), mattePolymer);
+        skiFoot.position.set(0.02, -0.94, 0);
+        legGroup.add(skiFoot);
+
+        rifle.add(legGroup);
+      });
+
+      const BASE_ROT = new THREE.Euler(0.06, -0.34, 0.03);
+      rifle.position.set(-0.35, 0.05, 0);
+      rifle.rotation.copy(BASE_ROT);
+      rifle.traverse((object) => {
+        if (object.isMesh) object.castShadow = true;
+      });
+      scene.add(rifle);
+
+      const groundShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(30, 30),
+        new THREE.ShadowMaterial({ opacity: 0.24 })
+      );
+      groundShadow.rotation.x = -Math.PI / 2;
+      groundShadow.position.y = -1.08;
+      groundShadow.receiveShadow = true;
+      scene.add(groundShadow);
+
+      const modelBounds = new THREE.Box3().setFromObject(rifle);
+      const modelCenter = modelBounds.getCenter(new THREE.Vector3());
+      const modelSize = modelBounds.getSize(new THREE.Vector3());
+
+      function fitCamera() {
+        const verticalFov = THREE.MathUtils.degToRad(camera.fov);
+        const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect);
+        const fitHeight = modelSize.y / (2 * Math.tan(verticalFov / 2));
+        const fitWidth = modelSize.x / (2 * Math.tan(horizontalFov / 2));
+        const distance = Math.max(fitHeight, fitWidth) * 1.08 + modelSize.z * 0.25;
+
+        camera.position.copy(modelCenter).addScaledVector(DEFAULT_CAMERA_DIRECTION, distance);
+        camera.lookAt(modelCenter);
+        controls.target.copy(modelCenter);
+        controls.update();
+      }
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.065;
+      controls.enableZoom = false;
+      controls.enablePan = false;
+      fitCamera();
+
+      let pointerX = 0;
+      let isDragging = false;
+
+      controls.addEventListener('start', () => { isDragging = true; });
+      controls.addEventListener('end', () => { isDragging = false; });
+
+      if (specsVisual) {
+        specsVisual.addEventListener('pointermove', (e) => {
+          const rect = specsVisual.getBoundingClientRect();
+          pointerX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        });
+        specsVisual.addEventListener('pointerleave', () => {
+          pointerX = 0;
+        });
+      }
+
+      const startTime = performance.now();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const elapsed = (performance.now() - startTime) / 1000;
+
+        rifle.position.y = 0.05 + Math.sin(elapsed * 1.2) * 0.015;
+        if (!isDragging) {
+          const targetRotY = BASE_ROT.y + pointerX * 0.22 + Math.sin(elapsed * 0.5) * 0.04;
+          rifle.rotation.y += (targetRotY - rifle.rotation.y) * 0.05;
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+      }
+
+      animate();
+
+      window.addEventListener('resize', () => {
+        const newWidth = container.clientWidth;
+        const newHeight = container.clientHeight;
+        if (newWidth && newHeight) {
+          camera.aspect = newWidth / newHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(newWidth, newHeight);
+          fitCamera();
+        }
+      });
+    }
+  </script>
+  <script src="theme.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

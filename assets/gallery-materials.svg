@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700">
+  <defs>
+    <linearGradient id="canvas" x2="0" y2="1">
+      <stop stop-color="#d9d4c1"/>
+      <stop offset="1" stop-color="#b9b6a4"/>
+    </linearGradient>
+    <linearGradient id="finish" x2="0" y2="1">
+      <stop stop-color="#656c5c"/>
+      <stop offset=".5" stop-color="#30382f"/>
+      <stop offset="1" stop-color="#202720"/>
+    </linearGradient>
+    <pattern id="lines" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M0 12h24" stroke="#d6cba8" stroke-opacity=".16"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="700" fill="url(#canvas)"/>
+  <path d="M0 540L1200 390v310H0z" fill="#c7c1ad"/>
+  <text x="72" y="82" fill="#58604d" font-family="Arial,sans-serif" font-size="16" letter-spacing="4">SURFACE / FINISH STUDY</text>
+  <text x="1128" y="82" fill="#58604d" font-family="Arial,sans-serif" font-size="13" letter-spacing="2" text-anchor="end">04 — MATERIAL</text>
+  <g transform="rotate(-8 610 360)">
+    <path d="M136 333h286l58-33h228l42 24h204l74 13v48l-73 11-27 28H550l-40 22H345l-40-25h-75l-45 21h-49z" fill="url(#finish)" stroke="#283028" stroke-width="6"/>
+    <path d="M427 301h260v83H427z" fill="url(#lines)" opacity=".8"/>
+    <path d="M690 324h241M682 348h249M673 372h258" stroke="#b8aa7b" stroke-opacity=".65" stroke-width="5"/>
+    <path d="M512 426h56l-8 75h-39zM343 425h37l-7 64h-25z" fill="#252c25" stroke="#6b705f" stroke-width="4"/>
+    <path d="M1003 338h82v33h-82l-17-10v-14z" fill="#343a32" stroke="#b5a56f" stroke-width="4"/>
+    <circle cx="463" cy="341" r="7" fill="#c7ad6c"/>
+    <circle cx="650" cy="341" r="7" fill="#c7ad6c"/>
+    <circle cx="879" cy="341" r="7" fill="#c7ad6c"/>
+  </g>
+  <rect x="74" y="570" width="210" height="64" fill="#414b3c"/>
+  <rect x="294" y="570" width="210" height="64" fill="#79745f"/>
+  <rect x="514" y="570" width="210" height="64" fill="#b9aa80"/>
+  <text x="764" y="597" fill="#59604e" font-family="Arial,sans-serif" font-size="14" letter-spacing="2">ARCHIVAL PALETTE</text>
+  <text x="764" y="622" fill="#59604e" font-family="Arial,sans-serif" font-size="12" letter-spacing="1">OLIVE / STEEL / FIELD KHAKI</text>
+</svg>

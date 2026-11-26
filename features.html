@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Features | m82a1.archive</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body.feature-page {
+      display: flex;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    body.feature-page main {
+      flex: 1 0 auto;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .feature-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: clamp(8px, 1.2vh, 12px);
+      align-items: stretch;
+      padding-block: clamp(12px, 2.4vh, 22px);
+    }
+
+    .feature-page-label {
+      margin: 0;
+    }
+
+    .feature-stage {
+      position: relative;
+      height: clamp(220px, calc(100vh - 380px), 520px);
+      min-height: 0;
+      overflow: hidden;
+      cursor: grab;
+    }
+    .feature-stage:active {
+      cursor: grabbing;
+    }
+    #feature-3d-canvas {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      position: relative;
+      z-index: 1;
+    }
+    #feature-3d-canvas canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .feature-detail {
+      position: absolute;
+      z-index: 3;
+      bottom: 12px;
+      left: 12px;
+      width: min(390px, calc(100% - 24px));
+      padding: 10px 13px;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      background: rgba(18, 20, 24, 0.88);
+      color: #f3f0e8;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      visibility: hidden;
+      transition: opacity 0.24s ease, transform 0.24s ease, visibility 0.24s;
+      backdrop-filter: blur(6px);
+    }
+
+    .feature-detail.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      visibility: visible;
+    }
+
+    .feature-detail-number {
+      margin: 0 0 3px;
+      color: #d0b36e;
+      font-size: 9px;
+      letter-spacing: 0.14em;
+    }
+
+    .feature-detail h2 {
+      margin: 0 0 3px;
+      color: #f3f0e8;
+      font-size: 17px;
+      letter-spacing: 0.06em;
+    }
+
+    .feature-detail-description {
+      margin: 0;
+      color: #d0d1c6;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .feature-controls {
+      display: grid;
+      gap: 8px;
+    }
+
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0;
+      border: 0;
+    }
+
+    .feature-choice {
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid #c5c1ac;
+      background: rgba(211, 209, 189, 0.42);
+      color: #555b4b;
+      font-size: 10px;
+      text-align: left;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .feature-choice:hover,
+    .feature-choice.active {
+      border-color: #7d805e;
+      background: #d3d1bd;
+      color: var(--ink);
+    }
+
+    body[data-theme="dark"] .feature-choice {
+      border-color: #495141;
+      background: rgba(238, 236, 223, 0.035);
+      color: #c2c6b7;
+    }
+
+    body[data-theme="dark"] .feature-choice:hover,
+    body[data-theme="dark"] .feature-choice.active {
+      border-color: #a18a52;
+      background: #3b4632;
+      color: #f2eedf;
+    }
+
+    .feature-choice span {
+      margin-right: 10px;
+    }
+
+    .stage-tag {
+      position: static;
+      margin: 0;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      line-height: 1.2;
+    }
+
+    .stage-reset-btn {
+      position: absolute;
+      z-index: 4;
+      top: 12px;
+      right: 12px;
+      background: rgba(18, 20, 24, 0.85);
+      color: #f3f0e8;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      padding: 7px 12px;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .stage-reset-btn:hover {
+      background: #d4af37;
+      color: #111317;
+      border-color: #d4af37;
+    }
+
+    @media (max-width: 700px) {
+      .feature-layout {
+        gap: 10px;
+        padding-block: 12px;
+      }
+
+      .feature-stage {
+        height: clamp(160px, calc(100vh - 426px), 340px);
+      }
+
+      .feature-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .feature-choice {
+        min-height: 40px;
+        padding: 7px 8px;
+        font-size: 9px;
+      }
+
+      .stage-reset-btn {
+        top: 8px;
+        right: 8px;
+      }
+
+      .feature-detail {
+        bottom: 8px;
+        left: 8px;
+        width: calc(100% - 16px);
+        padding: 8px 10px;
+      }
+
+      .feature-detail-description {
+        font-size: 9px;
+      }
+    }
+
+    @media (max-width: 350px) {
+      .feature-stage {
+        height: clamp(160px, calc(100vh - 450px), 300px);
+      }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="feature-page">
+  <header class="site-header">
+    <a class="brand" href="index.html">m82a1<span>.</span>archive</a>
+    <button class="menu-toggle" aria-label="Toggle navigation">☰</button>
+    <nav class="nav">
+      <a href="index.html" data-page="home">HOME</a>
+      <a href="overview.html" data-page="overview">OVERVIEW</a>
+      <a href="features.html" data-page="features" aria-current="page">FEATURES</a>
+      <a href="specs.html" data-page="specs">SPECS</a>
+      <a href="gallery.html" data-page="gallery">GALLERY</a>
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
+      <span aria-hidden="true">☾</span><span class="theme-toggle-label">DARK</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="section feature-layout" aria-label="Interactive Barrett M82A1 model">
+      <p class="eyebrow feature-page-label">02 — M82A1 / FEATURES</p>
+      <h1 class="visually-hidden">Interactive Barrett M82A1 Model</h1>
+      <div class="feature-stage" id="feature-stage">
+        <div id="feature-3d-canvas" aria-label="Interactive 3D model of the Barrett M82A1"></div>
+        <div class="feature-detail" id="feature-detail" aria-live="polite" aria-hidden="true">
+          <p class="feature-detail-number" id="feature-detail-number"></p>
+          <h2 id="feature-detail-title"></h2>
+          <p class="feature-detail-description" id="feature-detail-description"></p>
+        </div>
+        <button type="button" class="stage-reset-btn" id="reset-3d-view">RESET VIEW ↺</button>
+      </div>
+
+      <div class="feature-controls" aria-label="3D model controls">
+        <p class="stage-tag">DRAG TO ORBIT · SELECT A PART FOR DETAILS</p>
+        <div class="feature-list" id="feature-list" role="group" aria-label="Highlight a model part">
+          <button type="button" class="feature-choice" data-feature="0" aria-pressed="false"><span>01</span> BARREL <b>↗</b></button>
+          <button type="button" class="feature-choice" data-feature="1" aria-pressed="false"><span>02</span> MUZZLE DEVICE <b>↗</b></button>
+          <button type="button" class="feature-choice" data-feature="2" aria-pressed="false"><span>03</span> OPTICS &amp; RAILS <b>↗</b></button>
+          <button type="button" class="feature-choice" data-feature="3" aria-pressed="false"><span>04</span> RECEIVER <b>↗</b></button>
+          <button type="button" class="feature-choice" data-feature="4" aria-pressed="false"><span>05</span> BIPOD <b>↗</b></button>
+          <button type="button" class="feature-choice" data-feature="5" aria-pressed="false"><span>06</span> STOCK / GRIP <b>↗</b></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="index.html">m82a1<span>.</span>archive</a>
+    <p>INDEPENDENT M82A1 DESIGN &amp; HISTORY SHOWCASE</p>
+    <a href="index.html">BACK TO HOME ↑</a>
+  </footer>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" aria-label="Close">×</button>
+    <img id="lightbox-image" alt="">
+    <p id="lightbox-caption"></p>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const attachmentsData = [
+      {
+        num: '01 / 06',
+        title: 'BARREL',
+        description: 'Heavy fluted barrel paired with the return-spring collar, balancing mass, thermal dissipation, and short-recoil travel.',
+        focusTarget: new THREE.Vector3(2.1, 0.13, 0),
+        cameraOffset: new THREE.Vector3(0.3, 0.45, 3.2)
+      },
+      {
+        num: '02 / 06',
+        title: 'MUZZLE DEVICE',
+        description: 'Signature dual-baffle muzzle brake redirects propellant gases outward to help manage felt recoil.',
+        focusTarget: new THREE.Vector3(3.65, 0.13, 0),
+        cameraOffset: new THREE.Vector3(0.55, 0.35, 2.35)
+      },
+      {
+        num: '03 / 06',
+        title: 'OPTICS & RAILS',
+        description: 'A full-length Picatinny top rail and elevated optic provide a platform for sighting equipment.',
+        focusTarget: new THREE.Vector3(-0.35, 0.48, 0),
+        cameraOffset: new THREE.Vector3(0.4, 0.55, 2.95)
+      },
+      {
+        num: '04 / 06',
+        title: 'RECEIVER',
+        description: 'The receiver houses the action and connects the main assemblies.',
+        focusTarget: new THREE.Vector3(-0.1, -0.05, 0),
+        cameraOffset: new THREE.Vector3(0.25, 0.3, 3.1)
+      },
+      {
+        num: '05 / 06',
+        title: 'BIPOD',
+        description: 'The folding bipod supports the front end when deployed.',
+        focusTarget: new THREE.Vector3(0.95, -0.48, 0),
+        cameraOffset: new THREE.Vector3(0.35, 0.25, 2.8)
+      },
+      {
+        num: '06 / 06',
+        title: 'STOCK / GRIP',
+        description: 'The rear stock, cheek rest, recoil pad, and pistol grip shape the shoulder interface.',
+        focusTarget: new THREE.Vector3(-1.95, -0.06, 0),
+        cameraOffset: new THREE.Vector3(-0.3, 0.35, 3.2)
+      }
+    ];
+
+    const DEFAULT_TARGET = new THREE.Vector3(-0.35, 0.05, 0);
+    const DEFAULT_CAM_POS = new THREE.Vector3(0.15, 0.55, 8.8);
+    const DEFAULT_CAMERA_ASPECT = 1.8;
+
+    const canvasHost = document.getElementById('feature-3d-canvas');
+    const resetBtn = document.getElementById('reset-3d-view');
+    const detailPanel = document.getElementById('feature-detail');
+    const detailNumber = document.getElementById('feature-detail-number');
+    const detailTitle = document.getElementById('feature-detail-title');
+    const detailDescription = document.getElementById('feature-detail-description');
+    const choices = Array.from(document.querySelectorAll('.feature-choice'));
+
+    if (canvasHost) {
+      const scene = new THREE.Scene();
+      const width = canvasHost.clientWidth || 640;
+      const height = canvasHost.clientHeight || 440;
+      const getDefaultCameraPosition = (aspect) => {
+        const zoomScale = DEFAULT_CAMERA_ASPECT / aspect;
+        return DEFAULT_TARGET.clone().add(
+          DEFAULT_CAM_POS.clone().sub(DEFAULT_TARGET).multiplyScalar(zoomScale)
+        );
+      };
+      const defaultCamPos = getDefaultCameraPosition(width / height);
+
+      const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 100);
+      camera.position.copy(defaultCamPos);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.45;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+      canvasHost.appendChild(renderer.domElement);
+
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      const environmentTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+      scene.environment = environmentTarget.texture;
+      scene.environmentIntensity = 0.4;
+      pmremGenerator.dispose();
+
+      // Studio Lighting
+      scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+
+      const keyLight = new THREE.DirectionalLight(0xfff5e4, 3.0);
+      keyLight.position.set(5, 7, 6);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.camera.left = -6;
+      keyLight.shadow.camera.right = 6;
+      keyLight.shadow.camera.top = 4;
+      keyLight.shadow.camera.bottom = -3;
+      keyLight.shadow.camera.near = 0.1;
+      keyLight.shadow.camera.far = 30;
+      keyLight.shadow.bias = -0.0002;
+      keyLight.shadow.radius = 3;
+      scene.add(keyLight);
+
+      const goldRimLight = new THREE.DirectionalLight(0xd4af37, 2.8);
+      goldRimLight.position.set(-6, 3, -5);
+      scene.add(goldRimLight);
+
+      const bottomFill = new THREE.DirectionalLight(0x6b8299, 1.2);
+      bottomFill.position.set(0, -5, 4);
+      scene.add(bottomFill);
+
+      const frontFill = new THREE.DirectionalLight(0xffffff, 2.4);
+      frontFill.position.set(0, 2, 8);
+      scene.add(frontFill);
+
+      // Materials
+      const parkerizedSteel = new THREE.MeshStandardMaterial({
+        color: 0x3e454b,
+        metalness: 0.56,
+        roughness: 0.58
+      });
+      const darkGunmetal = new THREE.MeshStandardMaterial({
+        color: 0x282e33,
+        metalness: 0.5,
+        roughness: 0.52
+      });
+      const mattePolymer = new THREE.MeshStandardMaterial({
+        color: 0x242729,
+        metalness: 0.05,
+        roughness: 0.85
+      });
+      const scopeLensMat = new THREE.MeshStandardMaterial({
+        color: 0x0d2b45,
+        emissive: 0x091e32,
+        metalness: 0.95,
+        roughness: 0.08
+      });
+      const brassAccent = new THREE.MeshStandardMaterial({
+        color: 0xc5a059,
+        metalness: 0.85,
+        roughness: 0.25
+      });
+
+      const makeRoundedBox = (width, height, depth, radius, material) =>
+        new THREE.Mesh(new RoundedBoxGeometry(width, height, depth, 3, radius), material);
+
+      // Rifle Root Group
+      const rifle = new THREE.Group();
+      rifle.position.copy(DEFAULT_TARGET);
+      rifle.rotation.set(0.06, -0.32, 0.04);
+      scene.add(rifle);
+
+      // Sub-assemblies
+      const barrelGroup = new THREE.Group();
+      const muzzleGroup = new THREE.Group();
+      const opticsGroup = new THREE.Group();
+      const receiverGroup = new THREE.Group();
+      const bipodGroup = new THREE.Group();
+      const stockGroup = new THREE.Group();
+
+      rifle.add(barrelGroup, muzzleGroup, opticsGroup, receiverGroup, bipodGroup, stockGroup);
+
+      // 1. BARREL
+      const barrel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.068, 0.088, 2.45, 24),
+        parkerizedSteel
+      );
+      barrel.rotation.z = -Math.PI / 2;
+      barrel.position.set(2.25, 0.13, 0);
+      barrelGroup.add(barrel);
+
+      for (let i = 0; i < 6; i++) {
+        const angle = (i / 6) * Math.PI * 2;
+        const flute = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.022, 0.022), darkGunmetal);
+        flute.position.set(2.15, 0.13 + Math.cos(angle) * 0.072, Math.sin(angle) * 0.072);
+        barrelGroup.add(flute);
+      }
+
+      const barrelCollar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.11, 0.24, 20),
+        darkGunmetal
+      );
+      barrelCollar.rotation.z = -Math.PI / 2;
+      barrelCollar.position.set(1.16, 0.13, 0);
+      barrelGroup.add(barrelCollar);
+
+      // 2. MUZZLE DEVICE
+      muzzleGroup.position.set(3.65, 0.13, 0);
+      const brakeBody = makeRoundedBox(0.56, 0.22, 0.34, 0.035, darkGunmetal);
+      muzzleGroup.add(brakeBody);
+
+      const wedgeGeo = new THREE.BoxGeometry(0.45, 0.21, 0.18);
+      const leftWedge = new THREE.Mesh(wedgeGeo, darkGunmetal);
+      leftWedge.rotation.y = 0.28;
+      leftWedge.position.set(0.05, 0, 0.11);
+      muzzleGroup.add(leftWedge);
+
+      const rightWedge = new THREE.Mesh(wedgeGeo, darkGunmetal);
+      rightWedge.rotation.y = -0.28;
+      rightWedge.position.set(0.05, 0, -0.11);
+      muzzleGroup.add(rightWedge);
+
+      [-0.12, 0.10].forEach((vx) => {
+        const vent = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.42), mattePolymer);
+        vent.position.set(vx, 0, 0);
+        muzzleGroup.add(vent);
+      });
+
+      const muzzleBore = new THREE.Mesh(
+        new THREE.CircleGeometry(0.07, 32),
+        new THREE.MeshBasicMaterial({ color: 0x080a0c })
+      );
+      muzzleBore.rotation.y = Math.PI / 2;
+      muzzleBore.position.set(0.286, 0, 0);
+      muzzleGroup.add(muzzleBore);
+
+      const muzzleRim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.078, 0.012, 8, 32),
+        parkerizedSteel
+      );
+      muzzleRim.rotation.y = Math.PI / 2;
+      muzzleRim.position.set(0.29, 0, 0);
+      muzzleGroup.add(muzzleRim);
+
+      // 3. OPTICS & RAILS
+      const topRail = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.06, 0.14), darkGunmetal);
+      topRail.position.set(-0.15, 0.30, 0);
+      opticsGroup.add(topRail);
+
+      for (let x = -1.42; x <= 1.12; x += 0.11) {
+        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.03, 0.15), parkerizedSteel);
+        tooth.position.set(x, 0.34, 0);
+        opticsGroup.add(tooth);
+      }
+
+      const scopeAssembly = new THREE.Group();
+      scopeAssembly.position.set(-0.58, 0.58, 0);
+
+      const scopeTube = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.095, 0.095, 1.35, 24),
+        darkGunmetal
+      );
+      scopeTube.rotation.z = -Math.PI / 2;
+      scopeAssembly.add(scopeTube);
+
+      const objBell = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.165, 0.10, 0.45, 24),
+        darkGunmetal
+      );
+      objBell.rotation.z = -Math.PI / 2;
+      objBell.position.set(0.75, 0, 0);
+      scopeAssembly.add(objBell);
+
+      const frontLens = new THREE.Mesh(
+        new THREE.CircleGeometry(0.15, 24),
+        scopeLensMat
+      );
+      frontLens.rotation.y = Math.PI / 2;
+      frontLens.position.set(0.976, 0, 0);
+      scopeAssembly.add(frontLens);
+
+      const eyeBell = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.125, 0.095, 0.35, 24),
+        darkGunmetal
+      );
+      eyeBell.rotation.z = -Math.PI / 2;
+      eyeBell.position.set(-0.72, 0, 0);
+      scopeAssembly.add(eyeBell);
+
+      const topTurret = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.14, 16), parkerizedSteel);
+      topTurret.position.set(0.05, 0.13, 0);
+      scopeAssembly.add(topTurret);
+
+      const sideTurret = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.14, 16), parkerizedSteel);
+      sideTurret.rotation.x = Math.PI / 2;
+      sideTurret.position.set(0.05, 0, 0.13);
+      scopeAssembly.add(sideTurret);
+
+      [-0.32, 0.35].forEach((mx) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 8, 24), parkerizedSteel);
+        ring.rotation.y = Math.PI / 2;
+        ring.position.set(mx, 0, 0);
+        scopeAssembly.add(ring);
+
+        const mountFoot = makeRoundedBox(0.1, 0.18, 0.14, 0.018, parkerizedSteel);
+        mountFoot.position.set(mx, -0.18, 0);
+        scopeAssembly.add(mountFoot);
+      });
+      opticsGroup.add(scopeAssembly);
+
+      // 4. RECEIVER
+      const upperReceiver = makeRoundedBox(2.5, 0.32, 0.26, 0.035, parkerizedSteel);
+      upperReceiver.position.set(-0.2, 0.12, 0);
+      receiverGroup.add(upperReceiver);
+
+      const lowerReceiver = makeRoundedBox(2.35, 0.22, 0.24, 0.025, darkGunmetal);
+      lowerReceiver.position.set(-0.25, -0.11, 0);
+      receiverGroup.add(lowerReceiver);
+
+      const ejectionPort = makeRoundedBox(0.55, 0.14, 0.27, 0.02, darkGunmetal);
+      ejectionPort.position.set(0.1, 0.14, 0);
+      receiverGroup.add(ejectionPort);
+
+      const boltHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 12), parkerizedSteel);
+      boltHandle.rotation.x = Math.PI / 2;
+      boltHandle.position.set(-0.05, 0.14, 0.2);
+      receiverGroup.add(boltHandle);
+
+      const boltKnob = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 16), darkGunmetal);
+      boltKnob.position.set(-0.05, 0.14, 0.31);
+      receiverGroup.add(boltKnob);
+
+      const triggerGuard = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.018, 8, 24), darkGunmetal);
+      triggerGuard.position.set(-0.85, -0.29, 0.03);
+      receiverGroup.add(triggerGuard);
+
+      [-1.12, -0.72, 0.56, 0.92].forEach((x, index) => {
+        const fastener = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.022, 0.022, 0.012, 12),
+          darkGunmetal
+        );
+        fastener.rotation.x = Math.PI / 2;
+        fastener.position.set(x, index % 2 === 0 ? 0.2 : -0.08, 0.14);
+        receiverGroup.add(fastener);
+      });
+
+      const magGroup = new THREE.Group();
+      magGroup.position.set(0.18, -0.48, 0);
+      magGroup.rotation.z = 0.12;
+      const magBody = makeRoundedBox(0.68, 0.62, 0.22, 0.035, darkGunmetal);
+      magGroup.add(magBody);
+
+      [-0.16, 0, 0.16].forEach((rx) => {
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.56, 0.24), parkerizedSteel);
+        rib.position.set(rx, 0, 0);
+        magGroup.add(rib);
+      });
+
+      const roundTip = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.02, 0.035, 0.16, 12),
+        brassAccent
+      );
+      roundTip.rotation.z = -Math.PI / 2;
+      roundTip.position.set(0.1, 0.31, 0);
+      magGroup.add(roundTip);
+      receiverGroup.add(magGroup);
+
+      // 5. BIPOD
+      const bipodMount = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.24), darkGunmetal);
+      bipodMount.position.set(0.95, -0.06, 0);
+      bipodGroup.add(bipodMount);
+
+      [-1, 1].forEach((side) => {
+        const legGroup = new THREE.Group();
+        legGroup.position.set(0.95, -0.10, side * 0.12);
+        legGroup.rotation.x = side * 0.36;
+        legGroup.rotation.z = -0.18;
+
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.022, 0.95, 12), parkerizedSteel);
+        leg.position.set(0, -0.46, 0);
+        legGroup.add(leg);
+
+        const skiFoot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.09), mattePolymer);
+        skiFoot.position.set(0.02, -0.94, 0);
+        legGroup.add(skiFoot);
+
+        bipodGroup.add(legGroup);
+      });
+
+      // 6. STOCK / GRIP
+      const stockBody = makeRoundedBox(1.25, 0.34, 0.24, 0.055, parkerizedSteel);
+      stockBody.position.set(-2.05, 0.08, 0);
+      stockGroup.add(stockBody);
+
+      const cheekRest = makeRoundedBox(0.85, 0.08, 0.26, 0.025, mattePolymer);
+      cheekRest.position.set(-1.95, 0.26, 0);
+      stockGroup.add(cheekRest);
+
+      const recoilPad = makeRoundedBox(0.14, 0.44, 0.27, 0.035, mattePolymer);
+      recoilPad.position.set(-2.72, 0.04, 0);
+      stockGroup.add(recoilPad);
+
+      const rearGrip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.16), mattePolymer);
+      rearGrip.position.set(-2.35, -0.18, 0);
+      stockGroup.add(rearGrip);
+
+      const pistolGrip = makeRoundedBox(0.22, 0.52, 0.17, 0.04, mattePolymer);
+      pistolGrip.rotation.z = -0.28;
+      pistolGrip.position.set(-1.12, -0.42, 0);
+      stockGroup.add(pistolGrip);
+
+      const subGroups = [
+        barrelGroup,
+        muzzleGroup,
+        opticsGroup,
+        receiverGroup,
+        bipodGroup,
+        stockGroup
+      ];
+
+      rifle.traverse((obj) => {
+        if (obj.isMesh) obj.castShadow = true;
+      });
+
+      const groundShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(30, 30),
+        new THREE.ShadowMaterial({ opacity: 0.24 })
+      );
+      groundShadow.rotation.x = -Math.PI / 2;
+      groundShadow.position.y = -1.08;
+      groundShadow.receiveShadow = true;
+      scene.add(groundShadow);
+
+      // Clone materials per mesh so each attachment can fade into transparency independently
+      const groupMaterials = subGroups.map((grp, idx) => {
+        grp.userData.featureIndex = idx;
+        const mats = [];
+        grp.traverse((obj) => {
+          if (obj.isMesh && obj.material) {
+            obj.material = obj.material.clone();
+            obj.material.transparent = true;
+            obj.material.opacity = 1;
+            obj.material.depthWrite = true;
+            mats.push(obj.material);
+          }
+        });
+        return mats;
+      });
+
+      let targetOpacityByGroup = subGroups.map(() => 1.0);
+
+      // OrbitControls
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.enableZoom = true;
+      controls.minDistance = 1.6;
+      controls.maxDistance = Math.max(14, defaultCamPos.distanceTo(DEFAULT_TARGET) + 6);
+      controls.target.copy(DEFAULT_TARGET);
+
+      let desiredCamPos = defaultCamPos.clone();
+      let desiredTarget = DEFAULT_TARGET.clone();
+      let isTransitioning = false;
+
+      controls.addEventListener('start', () => {
+        isTransitioning = false;
+      });
+
+      function setHighlight(activeIndex) {
+        subGroups.forEach((_, idx) => {
+          const isSelected = activeIndex === null || activeIndex === idx;
+          targetOpacityByGroup[idx] = isSelected ? 1.0 : 0.14;
+
+          groupMaterials[idx].forEach((mat) => {
+            if (mat.emissive && mat !== scopeLensMat) {
+              mat.emissive.setHex(activeIndex === idx ? 0x2a1f05 : 0x000000);
+            }
+          });
+        });
+      }
+
+      function inspectAttachment(index) {
+        const item = attachmentsData[index];
+        if (!item) return;
+
+        detailNumber.textContent = item.num;
+        detailTitle.textContent = item.title;
+        detailDescription.textContent = item.description;
+        detailPanel.classList.add('is-visible');
+        detailPanel.setAttribute('aria-hidden', 'false');
+
+        choices.forEach((btn, i) => {
+          const selected = i === index;
+          btn.classList.toggle('active', selected);
+          btn.setAttribute('aria-pressed', String(selected));
+        });
+
+        const localFocus = item.focusTarget.clone();
+        rifle.localToWorld(localFocus);
+
+        desiredTarget.copy(localFocus);
+        desiredCamPos.copy(localFocus).add(item.cameraOffset);
+        isTransitioning = true;
+
+        setHighlight(index);
+      }
+
+      function resetOverview() {
+        desiredTarget.copy(DEFAULT_TARGET);
+        desiredCamPos.copy(defaultCamPos);
+        isTransitioning = true;
+        setHighlight(null);
+        detailPanel.classList.remove('is-visible');
+        detailPanel.setAttribute('aria-hidden', 'true');
+        choices.forEach((btn) => {
+          btn.classList.remove('active');
+          btn.setAttribute('aria-pressed', 'false');
+        });
+      }
+
+      // Click-to-inspect directly on 3D sub-assemblies
+      const raycaster = new THREE.Raycaster();
+      const pointerDownPos = new THREE.Vector2();
+
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        pointerDownPos.set(e.clientX, e.clientY);
+      });
+
+      renderer.domElement.addEventListener('pointerup', (e) => {
+        const movedDist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+        if (movedDist > 5) return;
+
+        const rect = renderer.domElement.getBoundingClientRect();
+        const ndc = new THREE.Vector2(
+          ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          -((e.clientY - rect.top) / rect.height) * 2 + 1
+        );
+
+        raycaster.setFromCamera(ndc, camera);
+        const hits = raycaster.intersectObjects(subGroups, true);
+        if (hits.length > 0) {
+          let obj = hits[0].object;
+          while (obj && obj.userData.featureIndex === undefined) {
+            obj = obj.parent;
+          }
+          if (obj && obj.userData.featureIndex !== undefined) {
+            inspectAttachment(obj.userData.featureIndex);
+          }
+        }
+      });
+
+      choices.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          inspectAttachment(Number(btn.dataset.feature));
+        });
+      });
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          resetOverview();
+        });
+      }
+
+      // Animation Loop
+      const startTime = performance.now();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const elapsed = (performance.now() - startTime) / 1000;
+
+        if (!isTransitioning) {
+          rifle.position.y = DEFAULT_TARGET.y + Math.sin(elapsed * 1.2) * 0.015;
+        }
+
+        if (isTransitioning) {
+          camera.position.lerp(desiredCamPos, 0.075);
+          controls.target.lerp(desiredTarget, 0.085);
+
+          if (
+            camera.position.distanceTo(desiredCamPos) < 0.015 &&
+            controls.target.distanceTo(desiredTarget) < 0.015
+          ) {
+            isTransitioning = false;
+          }
+        }
+
+        // Smoothly interpolate opacity of non-selected attachments
+        groupMaterials.forEach((mats, idx) => {
+          const targetOpacity = targetOpacityByGroup[idx];
+          const isOpaque = targetOpacity > 0.9;
+          mats.forEach((mat) => {
+            mat.opacity += (targetOpacity - mat.opacity) * 0.12;
+            mat.depthWrite = isOpaque || mat.opacity > 0.5;
+          });
+        });
+
+        controls.update();
+        renderer.render(scene, camera);
+      }
+
+      animate();
+
+      // Resize Handler
+      window.addEventListener('resize', () => {
+        const newWidth = canvasHost.clientWidth;
+        const newHeight = canvasHost.clientHeight;
+        if (newWidth && newHeight) {
+          camera.aspect = newWidth / newHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(newWidth, newHeight);
+          defaultCamPos.copy(getDefaultCameraPosition(camera.aspect));
+          controls.maxDistance = Math.max(14, defaultCamPos.distanceTo(DEFAULT_TARGET) + 6);
+          if (!choices.some((btn) => btn.getAttribute('aria-pressed') === 'true')) {
+            desiredTarget.copy(DEFAULT_TARGET);
+            desiredCamPos.copy(defaultCamPos);
+            isTransitioning = true;
+          }
+        }
+      });
+    }
+  </script>
+  <script src="theme.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

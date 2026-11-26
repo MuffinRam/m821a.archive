@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore the Barrett M82A1 in an interactive showcase of its distinctive design, engineering history, 3D model, and visual details.">
+  <title>m82a1.archive</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">m82a1<span>.</span>archive</a>
+    <button class="menu-toggle" aria-label="Toggle navigation">☰</button>
+    <nav class="nav">
+      <a href="index.html" data-page="home" aria-current="page">HOME</a>
+      <a href="overview.html" data-page="overview">OVERVIEW</a>
+      <a href="features.html" data-page="features">FEATURES</a>
+      <a href="specs.html" data-page="specs">SPECS</a>
+      <a href="gallery.html" data-page="gallery">GALLERY</a>
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
+      <span aria-hidden="true">☾</span><span class="theme-toggle-label">DARK</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">BARRETT M82A1 / DESIGN SPOTLIGHT</p>
+        <h1>THE M82A1<br><em>IN FOCUS.</em></h1>
+        <p class="hero-description">An unmistakable profile shaped by decades of engineering. Explore the Barrett M82A1 through an interactive showcase of its design and history.</p>
+        <div class="hero-actions">
+          <a class="button button-gold" href="overview.html">EXPLORE THE M82A1 <span>↗</span></a>
+          <a class="button-link" href="features.html">VIEW SIGNATURE DETAILS</a>
+        </div>
+        <div class="hero-meta"><span>DESIGN / M82A1</span><span>INTERACTIVE 3D SHOWCASE</span></div>
+      </div>
+
+      <div class="hero-visual" id="hero-visual">
+        <div class="visual-glow"></div>
+        <!-- 3D Canvas mounts inside #hero-model -->
+        <div class="hero-model" id="hero-model" aria-label="Interactive 3D Barrett M82A1 Model"></div>
+        <div class="hero-caption" id="hero-caption">M82A1 / SIGNATURE PROFILE</div>
+        <div class="drag-hint">DRAG TO EXPLORE THE FORM</div>
+      </div>
+    </section>
+
+    <section class="home-intro">
+      <p class="eyebrow">DISCOVER THE M82A1 / 01—04</p>
+      <h2>A CLOSER LOOK.<br><em>FOUR WAYS IN.</em></h2>
+      <p class="home-intro-copy">Explore the M82A1's distinctive form, design story, and historical context through an interactive model, curated details, and visual references.</p>
+      <div class="home-cards">
+        <a href="overview.html"><span>01</span><b>DESIGN STORY</b><small>Origins and context</small></a>
+        <a href="features.html"><span>02</span><b>SIGNATURE DETAILS</b><small>Explore the form in 3D</small></a>
+        <a href="specs.html"><span>03</span><b>MODEL AT A GLANCE</b><small>Curated reference details</small></a>
+        <a href="gallery.html"><span>04</span><b>VISUAL COLLECTION</b><small>Profile and detail studies</small></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="index.html">m82a1<span>.</span>archive</a>
+    <p>INDEPENDENT M82A1 DESIGN &amp; HISTORY SHOWCASE</p>
+    <a href="index.html">BACK TO HOME ↑</a>
+  </footer>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" aria-label="Close">×</button>
+    <img id="lightbox-image" alt="">
+    <p id="lightbox-caption"></p>
+  </div>
+
+  <!-- Inline 3D Barrett M82A1 Animation Script (No extra file needed) -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const container = document.getElementById('hero-model');
+    const heroVisual = document.getElementById('hero-visual');
+
+    if (container) {
+      // 1. Scene & Camera Setup
+      const scene = new THREE.Scene();
+
+      const width = container.clientWidth || 600;
+      const height = container.clientHeight || 420;
+
+      const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 100);
+      const baseCameraFov = camera.fov;
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.45;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+      container.appendChild(renderer.domElement);
+
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      const environmentTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+      scene.environment = environmentTarget.texture;
+      scene.environmentIntensity = 0.4;
+      pmremGenerator.dispose();
+
+      // 2. Studio Lighting
+      const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+      scene.add(ambientLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfff5e4, 3.0);
+      keyLight.position.set(5, 7, 6);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.camera.left = -6;
+      keyLight.shadow.camera.right = 6;
+      keyLight.shadow.camera.top = 4;
+      keyLight.shadow.camera.bottom = -3;
+      keyLight.shadow.camera.near = 0.1;
+      keyLight.shadow.camera.far = 30;
+      keyLight.shadow.bias = -0.0002;
+      scene.add(keyLight);
+
+      const goldRimLight = new THREE.DirectionalLight(0xd4af37, 2.8);
+      goldRimLight.position.set(-6, 3, -5);
+      scene.add(goldRimLight);
+
+      const bottomFill = new THREE.DirectionalLight(0x6b8299, 1.2);
+      bottomFill.position.set(0, -5, 4);
+      scene.add(bottomFill);
+
+      const frontFill = new THREE.DirectionalLight(0xffffff, 2.4);
+      frontFill.position.set(0, 2, 8);
+      scene.add(frontFill);
+
+      // 3. PBR Metallic Materials
+      const parkerizedSteel = new THREE.MeshStandardMaterial({
+        color: 0x3e454b,
+        metalness: 0.56,
+        roughness: 0.58
+      });
+
+      const darkGunmetal = new THREE.MeshStandardMaterial({
+        color: 0x282e33,
+        metalness: 0.5,
+        roughness: 0.52
+      });
+
+      const mattePolymer = new THREE.MeshStandardMaterial({
+        color: 0x242729,
+        metalness: 0.05,
+        roughness: 0.85
+      });
+
+      const scopeLensMat = new THREE.MeshStandardMaterial({
+        color: 0x0d2b45,
+        emissive: 0x091e32,
+        metalness: 0.95,
+        roughness: 0.08
+      });
+
+      const brassAccent = new THREE.MeshStandardMaterial({
+        color: 0xc5a059,
+        metalness: 0.85,
+        roughness: 0.25
+      });
+
+      const makeRoundedBox = (width, height, depth, radius, material) =>
+        new THREE.Mesh(new RoundedBoxGeometry(width, height, depth, 3, radius), material);
+
+      // 4. Procedural Barrett M82A1 Assembly
+      const rifle = new THREE.Group();
+
+      // --- Upper & Lower Receiver ---
+      const upperReceiver = makeRoundedBox(2.5, 0.32, 0.26, 0.035, parkerizedSteel);
+      upperReceiver.position.set(-0.2, 0.12, 0);
+      rifle.add(upperReceiver);
+
+      const lowerReceiver = makeRoundedBox(2.35, 0.22, 0.24, 0.025, darkGunmetal);
+      lowerReceiver.position.set(-0.25, -0.11, 0);
+      rifle.add(lowerReceiver);
+
+      // Ejection Port & Bolt Handle
+      const ejectionPort = makeRoundedBox(0.55, 0.14, 0.27, 0.02, darkGunmetal);
+      ejectionPort.position.set(0.1, 0.14, 0);
+      rifle.add(ejectionPort);
+
+      const boltHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 12), parkerizedSteel);
+      boltHandle.rotation.x = Math.PI / 2;
+      boltHandle.position.set(-0.05, 0.14, 0.2);
+      rifle.add(boltHandle);
+
+      const boltKnob = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 16), darkGunmetal);
+      boltKnob.position.set(-0.05, 0.14, 0.31);
+      rifle.add(boltKnob);
+
+      // --- Full-Length Top Picatinny Rail ---
+      const topRail = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.06, 0.14), darkGunmetal);
+      topRail.position.set(-0.18, 0.30, 0);
+      rifle.add(topRail);
+
+      for (let x = -1.4; x <= 1.05; x += 0.11) {
+        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.03, 0.15), parkerizedSteel);
+        tooth.position.set(x, 0.34, 0);
+        rifle.add(tooth);
+      }
+
+      // --- Heavy Fluted Barrel ---
+      const barrelLength = 2.45;
+      const barrel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.068, 0.088, barrelLength, 24),
+        parkerizedSteel
+      );
+      barrel.rotation.z = -Math.PI / 2;
+      barrel.position.set(2.25, 0.13, 0);
+      rifle.add(barrel);
+
+      // Barrel Flutes
+      for (let i = 0; i < 6; i++) {
+        const angle = (i / 6) * Math.PI * 2;
+        const flute = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.022, 0.022), darkGunmetal);
+        flute.position.set(2.15, 0.13 + Math.cos(angle) * 0.072, Math.sin(angle) * 0.072);
+        rifle.add(flute);
+      }
+
+      // Barrel Return Spring Collar
+      const barrelCollar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.11, 0.24, 20),
+        darkGunmetal
+      );
+      barrelCollar.rotation.z = -Math.PI / 2;
+      barrelCollar.position.set(1.16, 0.13, 0);
+      rifle.add(barrelCollar);
+
+      // --- Iconic Arrowhead Muzzle Brake ---
+      const muzzleGroup = new THREE.Group();
+      muzzleGroup.position.set(3.65, 0.13, 0);
+
+      const brakeBody = makeRoundedBox(0.56, 0.22, 0.34, 0.035, darkGunmetal);
+      muzzleGroup.add(brakeBody);
+
+      const wedgeGeo = new THREE.BoxGeometry(0.45, 0.21, 0.18);
+      const leftWedge = new THREE.Mesh(wedgeGeo, darkGunmetal);
+      leftWedge.rotation.y = 0.28;
+      leftWedge.position.set(0.05, 0, 0.11);
+      muzzleGroup.add(leftWedge);
+
+      const rightWedge = new THREE.Mesh(wedgeGeo, darkGunmetal);
+      rightWedge.rotation.y = -0.28;
+      rightWedge.position.set(0.05, 0, -0.11);
+      muzzleGroup.add(rightWedge);
+
+      [-0.12, 0.10].forEach((vx) => {
+        const vent = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.42), mattePolymer);
+        vent.position.set(vx, 0, 0);
+        muzzleGroup.add(vent);
+      });
+
+      const muzzleBore = new THREE.Mesh(
+        new THREE.CircleGeometry(0.07, 32),
+        new THREE.MeshBasicMaterial({ color: 0x080a0c })
+      );
+      muzzleBore.rotation.y = Math.PI / 2;
+      muzzleBore.position.set(0.286, 0, 0);
+      muzzleGroup.add(muzzleBore);
+
+      const muzzleRim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.078, 0.012, 8, 32),
+        parkerizedSteel
+      );
+      muzzleRim.rotation.y = Math.PI / 2;
+      muzzleRim.position.set(0.29, 0, 0);
+      muzzleGroup.add(muzzleRim);
+      rifle.add(muzzleGroup);
+
+      // --- Buttstock & Recoil Pad ---
+      const stockBody = makeRoundedBox(1.25, 0.34, 0.24, 0.055, parkerizedSteel);
+      stockBody.position.set(-2.05, 0.08, 0);
+      rifle.add(stockBody);
+
+      const cheekRest = makeRoundedBox(0.85, 0.08, 0.26, 0.025, mattePolymer);
+      cheekRest.position.set(-1.95, 0.26, 0);
+      rifle.add(cheekRest);
+
+      const recoilPad = makeRoundedBox(0.14, 0.44, 0.27, 0.035, mattePolymer);
+      recoilPad.position.set(-2.72, 0.04, 0);
+      rifle.add(recoilPad);
+
+      const rearGrip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.16), mattePolymer);
+      rearGrip.position.set(-2.35, -0.18, 0);
+      rifle.add(rearGrip);
+
+      // --- Pistol Grip & Trigger Guard ---
+      const pistolGrip = makeRoundedBox(0.22, 0.52, 0.17, 0.04, mattePolymer);
+      pistolGrip.rotation.z = -0.28;
+      pistolGrip.position.set(-1.12, -0.42, 0);
+      rifle.add(pistolGrip);
+
+      const triggerGuard = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.018, 8, 24), darkGunmetal);
+      triggerGuard.position.set(-0.85, -0.29, 0.03);
+      rifle.add(triggerGuard);
+
+      [-1.12, -0.72, 0.56, 0.92].forEach((x, index) => {
+        const fastener = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.022, 0.022, 0.012, 12),
+          darkGunmetal
+        );
+        fastener.rotation.x = Math.PI / 2;
+        fastener.position.set(x, index % 2 === 0 ? 0.2 : -0.08, 0.14);
+        rifle.add(fastener);
+      });
+
+      // --- 10-Round Detachable Box Magazine ---
+      const magGroup = new THREE.Group();
+      magGroup.position.set(0.18, -0.48, 0);
+      magGroup.rotation.z = 0.12;
+
+      const magBody = makeRoundedBox(0.68, 0.62, 0.22, 0.035, darkGunmetal);
+      magGroup.add(magBody);
+
+      [-0.16, 0, 0.16].forEach((rx) => {
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.56, 0.24), parkerizedSteel);
+        rib.position.set(rx, 0, 0);
+        magGroup.add(rib);
+      });
+
+      const roundTip = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.02, 0.035, 0.16, 12),
+        brassAccent
+      );
+      roundTip.rotation.z = -Math.PI / 2;
+      roundTip.position.set(0.1, 0.31, 0);
+      magGroup.add(roundTip);
+
+      rifle.add(magGroup);
+
+      // --- Tactical Long-Range Scope ---
+      const scopeGroup = new THREE.Group();
+      scopeGroup.position.set(-0.35, 0.58, 0);
+
+      const scopeTube = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.095, 0.095, 1.35, 24),
+        darkGunmetal
+      );
+      scopeTube.rotation.z = -Math.PI / 2;
+      scopeGroup.add(scopeTube);
+
+      const objBell = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.165, 0.10, 0.45, 24),
+        darkGunmetal
+      );
+      objBell.rotation.z = -Math.PI / 2;
+      objBell.position.set(0.75, 0, 0);
+      scopeGroup.add(objBell);
+
+      const frontLens = new THREE.Mesh(
+        new THREE.CircleGeometry(0.15, 24),
+        scopeLensMat
+      );
+      frontLens.rotation.y = Math.PI / 2;
+      frontLens.position.set(0.976, 0, 0);
+      scopeGroup.add(frontLens);
+
+      const eyeBell = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.125, 0.095, 0.35, 24),
+        darkGunmetal
+      );
+      eyeBell.rotation.z = -Math.PI / 2;
+      eyeBell.position.set(-0.72, 0, 0);
+      scopeGroup.add(eyeBell);
+
+      const topTurret = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.14, 16), parkerizedSteel);
+      topTurret.position.set(0.05, 0.13, 0);
+      scopeGroup.add(topTurret);
+
+      const sideTurret = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.14, 16), parkerizedSteel);
+      sideTurret.rotation.x = Math.PI / 2;
+      sideTurret.position.set(0.05, 0, 0.13);
+      scopeGroup.add(sideTurret);
+
+      [-0.32, 0.35].forEach((mx) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 8, 24), parkerizedSteel);
+        ring.rotation.y = Math.PI / 2;
+        ring.position.set(mx, 0, 0);
+        scopeGroup.add(ring);
+
+        const mountFoot = makeRoundedBox(0.1, 0.18, 0.14, 0.018, parkerizedSteel);
+        mountFoot.position.set(mx, -0.18, 0);
+        scopeGroup.add(mountFoot);
+      });
+
+      rifle.add(scopeGroup);
+
+      // --- Heavy Duty Folding Bipod ---
+      const bipodMount = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.24), darkGunmetal);
+      bipodMount.position.set(0.95, -0.06, 0);
+      rifle.add(bipodMount);
+
+      [-1, 1].forEach((side) => {
+        const legGroup = new THREE.Group();
+        legGroup.position.set(0.95, -0.10, side * 0.12);
+        legGroup.rotation.x = side * 0.36;
+        legGroup.rotation.z = -0.18;
+
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.022, 0.95, 12), parkerizedSteel);
+        leg.position.set(0, -0.46, 0);
+        legGroup.add(leg);
+
+        const skiFoot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.09), mattePolymer);
+        skiFoot.position.set(0.02, -0.94, 0);
+        legGroup.add(skiFoot);
+
+        rifle.add(legGroup);
+      });
+
+      // Center & angle the rifle heroically
+      rifle.position.set(-0.35, 0.05, 0);
+      rifle.rotation.set(0.06, -0.32, 0.04);
+      rifle.traverse((object) => {
+        if (object.isMesh) object.castShadow = true;
+      });
+      scene.add(rifle);
+
+      const groundShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(30, 30),
+        new THREE.ShadowMaterial({ opacity: 0.24 })
+      );
+      groundShadow.rotation.x = -Math.PI / 2;
+      groundShadow.position.y = -1.08;
+      groundShadow.receiveShadow = true;
+      scene.add(groundShadow);
+
+      rifle.updateMatrixWorld(true);
+      const modelBounds = new THREE.Box3().setFromObject(rifle);
+      const modelCenter = modelBounds.getCenter(new THREE.Vector3());
+      const modelCenterLocal = rifle.worldToLocal(modelCenter.clone());
+      const modelSize = modelBounds.getSize(new THREE.Vector3());
+
+      // 5. Interactive Controls
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.enableZoom = false;
+      controls.enablePan = false;
+      controls.minPolarAngle = Math.PI / 3;
+      controls.maxPolarAngle = Math.PI / 1.65;
+      controls.target.copy(modelCenter);
+
+      let fullFrameDistance = 0;
+
+      function frameModel() {
+        const verticalFov = THREE.MathUtils.degToRad(camera.fov);
+        const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect);
+        const fitHeight = modelSize.y / (2 * Math.tan(verticalFov / 2));
+        const fitWidth = modelSize.x / (2 * Math.tan(horizontalFov / 2));
+        const distance = Math.max(fitHeight, fitWidth) * 1.14 + modelSize.z * 0.24;
+        fullFrameDistance = distance;
+        const viewDirection = new THREE.Vector3(0.04, 0.08, 1).normalize();
+
+        camera.position.copy(modelCenter).addScaledVector(viewDirection, distance);
+        camera.lookAt(modelCenter);
+        controls.update();
+      }
+
+      frameModel();
+
+      let pointerX = 0;
+      let pointerY = 0;
+      let isDragging = false;
+      const caption = document.getElementById('hero-caption');
+      const initialCameraOffset = camera.position.clone().sub(modelCenter);
+      const initialAzimuth = Math.atan2(initialCameraOffset.x, initialCameraOffset.z);
+      const initialElevation = Math.atan2(
+        initialCameraOffset.y,
+        Math.hypot(initialCameraOffset.x, initialCameraOffset.z)
+      );
+      const cameraShots = [
+        {
+          label: 'M82A1 / SIGNATURE PROFILE',
+          azimuth: initialAzimuth,
+          elevation: initialElevation,
+          distanceFactor: 1.08,
+          fov: baseCameraFov,
+          travel: 0.25,
+          hold: 2.2
+        },
+        {
+          label: 'M82A1 / THREE-QUARTER',
+          azimuth: 0.78,
+          elevation: 0.18,
+          distanceFactor: 1.1,
+          fov: baseCameraFov,
+          travel: 2.7,
+          hold: 1.2
+        },
+        {
+          label: 'M82A1 / OPTIC DETAIL',
+          localTarget: [-0.35, 0.58, 0],
+          azimuth: 0.12,
+          elevation: 0.2,
+          distance: 2.65,
+          fov: 29,
+          travel: 2.2,
+          hold: 1.3
+        },
+        {
+          label: 'M82A1 / RECEIVER DETAIL',
+          localTarget: [0.05, 0.08, 0],
+          azimuth: 0.2,
+          elevation: 0.1,
+          distance: 2.8,
+          fov: 29,
+          travel: 2.1,
+          hold: 1.3
+        },
+        {
+          label: 'M82A1 / MUZZLE DETAIL',
+          localTarget: [3.55, 0.13, 0],
+          azimuth: 1.25,
+          elevation: 0.16,
+          distance: 2.8,
+          fov: 29,
+          travel: 2.3,
+          hold: 1.3
+        },
+        {
+          label: 'M82A1 / LOW HERO ANGLE',
+          azimuth: -0.55,
+          elevation: -0.1,
+          distanceFactor: 1.1,
+          fov: baseCameraFov,
+          travel: 2.6,
+          hold: 1.3
+        },
+        {
+          label: 'M82A1 / SIGNATURE PROFILE',
+          azimuth: initialAzimuth,
+          elevation: initialElevation,
+          distanceFactor: 1.08,
+          fov: baseCameraFov,
+          travel: 2.4,
+          hold: 1.6
+        }
+      ];
+
+      function getShotState(shot) {
+        const target = shot.localTarget
+          ? rifle.localToWorld(new THREE.Vector3(...shot.localTarget))
+          : rifle.localToWorld(modelCenterLocal.clone());
+
+        return {
+          label: shot.label,
+          target,
+          azimuth: shot.azimuth,
+          elevation: shot.elevation,
+          distance: shot.distanceFactor ? fullFrameDistance * shot.distanceFactor : shot.distance,
+          fov: shot.fov
+        };
+      }
+
+      function getCameraTourState(elapsed) {
+        const cycleDuration = cameraShots.reduce((total, shot) => total + shot.travel + shot.hold, 0);
+        let timeInCycle = elapsed % cycleDuration;
+
+        for (let index = 0; index < cameraShots.length; index += 1) {
+          const shot = cameraShots[index];
+          const segmentDuration = shot.travel + shot.hold;
+          if (timeInCycle < segmentDuration) {
+            const previousShot = cameraShots[(index - 1 + cameraShots.length) % cameraShots.length];
+            const from = getShotState(previousShot);
+            const to = getShotState(shot);
+            const progress = shot.travel > 0
+              ? THREE.MathUtils.clamp(timeInCycle / shot.travel, 0, 1)
+              : 1;
+            const easedProgress = progress * progress * (3 - 2 * progress);
+            const azimuthDelta = Math.atan2(
+              Math.sin(to.azimuth - from.azimuth),
+              Math.cos(to.azimuth - from.azimuth)
+            );
+
+            return {
+              label: shot.label,
+              index,
+              target: from.target.lerp(to.target, easedProgress),
+              azimuth: from.azimuth + azimuthDelta * easedProgress,
+              elevation: THREE.MathUtils.lerp(from.elevation, to.elevation, easedProgress),
+              distance: THREE.MathUtils.lerp(from.distance, to.distance, easedProgress),
+              fov: THREE.MathUtils.lerp(from.fov, to.fov, easedProgress)
+            };
+          }
+          timeInCycle -= segmentDuration;
+        }
+
+        return getShotState(cameraShots[0]);
+      }
+
+      function applyCameraTourState(state) {
+        const horizontalDistance = state.distance * Math.cos(state.elevation);
+        controls.target.copy(state.target);
+        camera.position.set(
+          state.target.x + Math.sin(state.azimuth) * horizontalDistance,
+          state.target.y + Math.sin(state.elevation) * state.distance,
+          state.target.z + Math.cos(state.azimuth) * horizontalDistance
+        );
+        camera.fov = state.fov;
+        camera.updateProjectionMatrix();
+      }
+
+      let tourElapsed = 0;
+      let manualResume = null;
+
+      controls.addEventListener('start', () => {
+        isDragging = true;
+        manualResume = null;
+      });
+      controls.addEventListener('end', () => {
+        isDragging = false;
+        if (!prefersReducedMotion) {
+          const offset = camera.position.clone().sub(controls.target);
+          const spherical = new THREE.Spherical().setFromVector3(offset);
+          manualResume = {
+            startedAt: performance.now(),
+            target: controls.target.clone(),
+            azimuth: spherical.theta,
+            elevation: Math.PI / 2 - spherical.phi,
+            distance: spherical.radius,
+            fov: camera.fov
+          };
+        }
+      });
+
+      if (heroVisual) {
+        heroVisual.addEventListener('pointermove', (e) => {
+          const rect = heroVisual.getBoundingClientRect();
+          pointerX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          pointerY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        });
+
+        heroVisual.addEventListener('pointerleave', () => {
+          pointerX = 0;
+          pointerY = 0;
+        });
+      }
+
+      // 6. Animation Loop
+      const startTime = performance.now();
+      let previousFrameTime = startTime;
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const now = performance.now();
+        const deltaTime = Math.min((now - previousFrameTime) / 1000, 0.05);
+        const elapsed = (now - startTime) / 1000;
+        previousFrameTime = now;
+
+        rifle.position.y = prefersReducedMotion ? 0.05 : 0.05 + Math.sin(elapsed * 1.4) * 0.045;
+
+        if (!isDragging) {
+          const targetRotY = -0.32 + pointerX * 0.45;
+          const targetRotX = 0.06 + pointerY * 0.22;
+          rifle.rotation.y += (targetRotY - rifle.rotation.y) * 0.05;
+          rifle.rotation.x += (targetRotX - rifle.rotation.x) * 0.05;
+
+          if (!prefersReducedMotion) {
+            if (manualResume) {
+              const tourState = getCameraTourState(tourElapsed);
+              const progress = THREE.MathUtils.clamp((now - manualResume.startedAt) / 1000, 0, 1);
+              const easedProgress = progress * progress * (3 - 2 * progress);
+              const azimuthDelta = Math.atan2(
+                Math.sin(tourState.azimuth - manualResume.azimuth),
+                Math.cos(tourState.azimuth - manualResume.azimuth)
+              );
+              applyCameraTourState({
+                target: manualResume.target.clone().lerp(tourState.target, easedProgress),
+                azimuth: manualResume.azimuth + azimuthDelta * easedProgress,
+                elevation: THREE.MathUtils.lerp(manualResume.elevation, tourState.elevation, easedProgress),
+                distance: THREE.MathUtils.lerp(manualResume.distance, tourState.distance, easedProgress),
+                fov: THREE.MathUtils.lerp(manualResume.fov, tourState.fov, easedProgress)
+              });
+              if (progress === 1) manualResume = null;
+            } else {
+              tourElapsed += deltaTime;
+              applyCameraTourState(getCameraTourState(tourElapsed));
+            }
+
+            const activeShot = getCameraTourState(tourElapsed);
+            if (caption && caption.textContent !== activeShot.label) {
+              caption.textContent = activeShot.label;
+            }
+          }
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+      }
+
+      animate();
+
+      // 7. Responsive Resize Handler
+      window.addEventListener('resize', () => {
+        const newWidth = container.clientWidth;
+        const newHeight = container.clientHeight;
+        if (newWidth && newHeight) {
+          camera.aspect = newWidth / newHeight;
+          camera.fov = baseCameraFov;
+          camera.updateProjectionMatrix();
+          renderer.setSize(newWidth, newHeight);
+          frameModel();
+        }
+      });
+    }
+  </script>
+  <script src="theme.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

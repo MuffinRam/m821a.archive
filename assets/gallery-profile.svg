@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700">
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#e8e4d4"/>
+      <stop offset="1" stop-color="#c9c7b5"/>
+    </linearGradient>
+    <pattern id="grain" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="5" r="1" fill="#6d705f" opacity=".12"/>
+      <circle cx="13" cy="14" r=".8" fill="#6d705f" opacity=".1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="700" fill="url(#paper)"/>
+  <rect width="1200" height="700" fill="url(#grain)"/>
+  <path d="M70 92H1130M70 608H1130" stroke="#82784f" stroke-opacity=".52"/>
+  <text x="78" y="72" fill="#62674f" font-family="Arial,sans-serif" font-size="16" letter-spacing="4">BARRETT M82A1 / ARCHIVE PLATE</text>
+  <text x="1122" y="72" fill="#62674f" font-family="Arial,sans-serif" font-size="13" letter-spacing="2" text-anchor="end">02 — SIDE PROFILE</text>
+  <ellipse cx="604" cy="472" rx="440" ry="22" fill="#66705c" opacity=".16"/>
+  <g fill="#3b4439">
+    <path d="M176 342h105l44-25h165l51-31h156l37 25h219l78 10v26l-78 7-28 31H548l-40 23H359l-39-22h-71l-38 17h-35z"/>
+    <path d="M1040 321h64v28h-64l-12-8v-11z"/>
+    <path d="M487 284v-34h136v34M502 250v-22h105v22M522 228v-12h65v12"/>
+    <path d="M538 386h55l-7 82h-39zM400 386h40l-8 70h-26z"/>
+    <path d="M739 381l-36 106h11l44-104M773 381l39 106h11l-39-108"/>
+  </g>
+  <g fill="none" stroke="#c7a85f" stroke-width="3">
+    <path d="M177 525h850"/>
+    <path d="M177 515v20M1027 515v20"/>
+  </g>
+  <text x="180" y="570" fill="#69705f" font-family="Arial,sans-serif" font-size="14" letter-spacing="3">EXTERIOR FORM / MUSEUM REFERENCE</text>
+  <text x="1025" y="570" fill="#69705f" font-family="Arial,sans-serif" font-size="14" letter-spacing="2" text-anchor="end">M82A1</text>
+</svg>

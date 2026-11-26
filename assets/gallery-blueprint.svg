@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#92b3ad" stroke-opacity=".14"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="700" fill="#213b43"/>
+  <rect width="1200" height="700" fill="url(#grid)"/>
+  <rect x="34" y="34" width="1132" height="632" fill="none" stroke="#d8c99e" stroke-opacity=".68"/>
+  <path d="M68 100H1132M68 594H1132" stroke="#d8c99e" stroke-opacity=".45"/>
+  <text x="76" y="80" fill="#e6d9b6" font-family="Arial,sans-serif" font-size="18" letter-spacing="4">FIELD ARCHIVE / FORM STUDY</text>
+  <text x="1120" y="80" fill="#a9c2bd" font-family="Arial,sans-serif" font-size="14" letter-spacing="2" text-anchor="end">01 — PROFILE</text>
+  <g fill="none" stroke="#e5dfc9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M173 347h102l44-27h171l38-29h167l31 26h213l74 10v24l-73 7-29 31H548l-41 24H350l-40-24h-65l-35 16h-37z" stroke-width="5"/>
+    <path d="M710 316h296M572 323h139M346 333h164M252 347h63" stroke-width="2" stroke-opacity=".7"/>
+    <path d="M1007 326h68v26h-68l-13-8v-10zM1075 321l25 5v27l-25 5z" stroke-width="4"/>
+    <path d="M497 291v-35h131v35M513 256v-21h96v21M531 235v-12h57v12" stroke-width="4"/>
+    <path d="M539 394h55l-8 83h-38zM406 392h40l-8 73h-26z" stroke-width="4"/>
+    <path d="M745 386l-37 111M775 386l37 111M746 386h29" stroke-width="4"/>
+    <path d="M300 321l17 48M370 321v47M652 321v58" stroke-width="2" stroke-opacity=".8"/>
+  </g>
+  <path d="M68 620h270" stroke="#c6a960" stroke-width="3"/>
+  <text x="76" y="648" fill="#c6d3ca" font-family="Arial,sans-serif" font-size="14" letter-spacing="2">DECORATIVE SILHOUETTE / NOT A TECHNICAL DRAWING</text>
+</svg>
